@@ -501,6 +501,45 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       [data-reveal], .word-reveal > span { opacity: 1; transform: none; }
     }
+  
+    /* Scroll-driven multi-agent build cursors */
+    .build-cursor-layer {
+      position:absolute; inset:0; z-index:4; pointer-events:none;
+      opacity:0; overflow:hidden; transition:opacity .35s ease;
+      contain:paint;
+    }
+    .section.is-building > .build-cursor-layer,
+    .hero.is-building > .build-cursor-layer,
+    .contact.is-building > .build-cursor-layer { opacity:1; }
+    .build-cursor-layer svg { width:100%; height:100%; display:block; overflow:visible; }
+    .build-trail {
+      fill:none; stroke:var(--accent); stroke-width:1.35;
+      stroke-linecap:round; stroke-linejoin:round; opacity:.52;
+      stroke-dasharray:8 12; stroke-dashoffset:1200;
+      filter:drop-shadow(0 0 5px rgba(255,79,154,.35));
+      animation:buildTrail 2.8s cubic-bezier(.22,.7,.2,1) forwards;
+    }
+    .build-trail.alt { stroke:#f4f4f4; opacity:.25; animation-delay:.12s; }
+    .build-pointer { opacity:0; filter:drop-shadow(0 2px 7px rgba(0,0,0,.8)); }
+    .build-pointer .pointer-label {
+      font: 11px var(--mono); letter-spacing:1px; fill:#fff;
+      paint-order:stroke; stroke:#050505; stroke-width:4px; stroke-linejoin:round;
+    }
+    .build-pointer .pointer-fill { fill:var(--accent); stroke:#fff; stroke-width:1.1; }
+    .build-pointer .pointer-ring { fill:none; stroke:var(--accent); stroke-width:1; opacity:.7; }
+    .build-pointer.a { animation:pointerFade 2.9s ease forwards; }
+    .build-pointer.b { animation:pointerFade 2.9s ease .12s forwards; }
+    .build-pointer.c { animation:pointerFade 2.9s ease .24s forwards; }
+    @keyframes buildTrail { 0% {stroke-dashoffset:1200;opacity:0} 12% {opacity:.58} 88% {opacity:.5} 100% {stroke-dashoffset:0;opacity:0} }
+    @keyframes pointerFade { 0% {opacity:0} 8% {opacity:1} 88% {opacity:1} 100% {opacity:0} }
+    @media (max-width: 600px) {
+      .build-pointer .pointer-label { font-size:18px; }
+      .build-trail { stroke-width:2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .build-cursor-layer { display:none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1601,6 +1640,92 @@ const desktopLogoLines = [" "];
       startSwirl();
     })();
   </script>
+
+  <script>
+    // Decorative multi-cursor build pass, replayed as each content section enters view.
+    (() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      const routes = [
+        'M 35 470 C 145 400 120 170 300 180 S 470 280 560 145 S 790 95 950 70',
+        'M 25 115 C 170 210 230 410 390 365 S 600 170 720 300 S 850 430 980 390',
+        'M 80 550 C 230 500 280 300 430 250 S 650 430 760 220 S 900 140 980 160'
+      ];
+      const agents = [
+        {name:'DESIGN', cls:'a', path:routes[0]},
+        {name:'BUILD', cls:'b', path:routes[1]},
+        {name:'VERIFY', cls:'c', path:routes[2]}
+      ];
+
+      function makeLayer(section) {
+        const layer = document.createElement('div');
+        layer.className = 'build-cursor-layer';
+        layer.setAttribute('aria-hidden', 'true');
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 1000 600');
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        agents.forEach((agent, index) => {
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', agent.path);
+          path.setAttribute('class', 'build-trail' + (index === 1 ? ' alt' : ''));
+          svg.appendChild(path);
+
+          const pointer = document.createElementNS(ns, 'g');
+          pointer.setAttribute('class', 'build-pointer ' + agent.cls);
+          const motion = document.createElementNS(ns, 'animateMotion');
+          motion.setAttribute('dur', '2.8s');
+          motion.setAttribute('begin', (index * 0.12) + 's');
+          motion.setAttribute('fill', 'freeze');
+          motion.setAttribute('path', agent.path);
+          pointer.appendChild(motion);
+
+          const shape = document.createElementNS(ns, 'path');
+          shape.setAttribute('class', 'pointer-fill');
+          shape.setAttribute('d', 'M0 0 L0 19 L5.5 14.2 L10 24 L14 22 L9.5 12.8 L17 12 Z');
+          pointer.appendChild(shape);
+
+          const ring = document.createElementNS(ns, 'circle');
+          ring.setAttribute('class', 'pointer-ring');
+          ring.setAttribute('cx', '4'); ring.setAttribute('cy', '4'); ring.setAttribute('r', '12');
+          pointer.appendChild(ring);
+
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('class', 'pointer-label');
+          label.setAttribute('x', '21'); label.setAttribute('y', '8');
+          label.textContent = agent.name;
+          pointer.appendChild(label);
+          svg.appendChild(pointer);
+        });
+        layer.appendChild(svg);
+        return layer;
+      }
+
+      const targets = document.querySelectorAll('main > section');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const section = entry.target;
+          if (entry.isIntersecting) {
+            section.classList.add('is-building');
+            const oldLayer = section.querySelector(':scope > .build-cursor-layer');
+            if (oldLayer) oldLayer.remove();
+            section.appendChild(makeLayer(section));
+          } else {
+            section.classList.remove('is-building');
+          }
+        });
+      }, {threshold:0.18, rootMargin:'0px 0px -10% 0px'});
+
+      targets.forEach(section => {
+        const style = getComputedStyle(section);
+        if (style.position === 'static') section.style.position = 'relative';
+        observer.observe(section);
+      });
+    })();
+  </script>
+
 </body>
 
 </html>
