@@ -595,7 +595,7 @@
     }
 
   
-    /* Animated ocean footer */
+    /* Procedural ASCII shoreline footer */
     .site-footer {
       position: relative;
       isolation: isolate;
@@ -607,31 +607,19 @@
       padding: 0;
       border-top: 0;
       color: var(--text);
-      background: linear-gradient(180deg, #071b31 0%, #061321 100%);
+      background: var(--bg);
     }
-    .footer-ocean {
+    .ascii-shoreline {
       position: absolute;
       inset: 0;
       z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .footer-ocean svg {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 200%;
+      width: 100%;
       height: 100%;
-      min-width: 1100px;
-      overflow: visible;
+      pointer-events: none;
+      display: block;
     }
-    .footer-wave {
-      transform-box: fill-box;
-      animation: footerWaveDrift 18s linear infinite;
-    }
-    .footer-wave.wave-back { animation-duration: 26s; animation-direction: reverse; }
-    .footer-wave.wave-front { animation-duration: 13s; }
     .footer-content {
+      position: relative;
       width: min(var(--max), calc(100% - 48px));
       min-height: 104px;
       margin: 0 auto;
@@ -640,19 +628,15 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 18px;
-      border-top: 1px solid rgba(190, 239, 255, .16);
+      border-top: 1px solid rgba(190, 239, 255, .13);
       color: rgba(230, 247, 255, .72);
       font: 10px var(--mono);
       text-transform: uppercase;
       letter-spacing: .12em;
     }
     .footer-content span:nth-child(2) { text-align: center; }
-    @keyframes footerWaveDrift {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
     @media (max-width: 520px) {
-      .site-footer { min-height: 230px; }
+      .site-footer { min-height: 220px; }
       .footer-content {
         width: calc(100% - 32px);
         align-items: flex-start;
@@ -663,10 +647,6 @@
       }
       .footer-content span:nth-child(2) { text-align: left; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .footer-wave { animation: none !important; }
-    }
-
   </style>
 </head>
 <body>
@@ -914,18 +894,7 @@
     </main>
 
     <footer class="site-footer">
-      <div class="footer-ocean" aria-hidden="true">
-        <svg viewBox="0 0 2880 320" preserveAspectRatio="none" role="presentation">
-          <path class="footer-wave wave-back" fill="#0b4260" opacity=".68"
-            d="M0 116 C180 52 330 170 520 112 S860 48 1040 112 S1380 170 1560 112 S1900 48 2080 112 S2420 170 2600 112 S2780 52 2880 116 L2880 320 L0 320 Z"/>
-          <path class="footer-wave wave-mid" fill="#087b91" opacity=".78"
-            d="M0 164 C190 104 350 210 540 158 S880 98 1080 164 S1420 218 1620 158 S1960 98 2160 164 S2500 218 2700 158 S2820 130 2880 164 L2880 320 L0 320 Z"/>
-          <path class="footer-wave wave-front" fill="#0b263c"
-            d="M0 204 C170 148 340 250 520 204 S860 148 1040 204 S1380 260 1560 204 S1900 148 2080 204 S2420 260 2600 204 S2780 148 2880 204 L2880 320 L0 320 Z"/>
-          <path d="M0 204 C170 148 340 250 520 204 S860 148 1040 204 S1380 260 1560 204 S1900 148 2080 204 S2420 260 2600 204 S2780 148 2880 204"
-            fill="none" stroke="#b9f4f3" stroke-width="3" opacity=".72" stroke-dasharray="2 13" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <canvas class="ascii-shoreline" id="ascii-shoreline" aria-hidden="true"></canvas>
       <div class="footer-content">
         <span>Vishnu Sajan</span>
         <span>Designed & built with Flutter brain, web hands.</span>
