@@ -1034,8 +1034,9 @@
         canvas.width = Math.max(1, Math.round(width * dpr));
         canvas.height = Math.max(1, Math.round(height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        cellW = width < 600 ? 6.2 : 7.2;
-        cellH = width < 600 ? 9.5 : 10.5;
+        const fontSize = width < 600 ? 6 : 7;
+        cellW = fontSize * 0.62;
+        cellH = fontSize * 1.12;
         cols = Math.ceil(width / cellW);
         rows = Math.ceil(height / cellH);
         paint(reducedMotion ? 5.2 : 0);
@@ -1043,7 +1044,8 @@
 
       function paint(seconds) {
         ctx.clearRect(0, 0, width, height);
-        ctx.font = (width < 600 ? '9px' : '10px') + ' "SFMono-Regular", Consolas, "Liberation Mono", monospace';
+        const fontSize = width < 600 ? 6 : 7;
+        ctx.font = fontSize + 'px "SFMono-Regular", Consolas, "Liberation Mono", monospace';
         ctx.textBaseline = 'top';
 
         // One long swell repeatedly gathers at the bottom, surges upward, then drains.
