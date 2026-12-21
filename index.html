@@ -383,9 +383,13 @@
     .principle p { margin: 0; color: var(--muted); line-height: 1.7; font-size: .92rem; }
 
     .contact {
-      min-height: 80svh;
+      min-height: 0;
       display: flex;
       align-items: center;
+    }
+    /* Keep the final contact block close to the shoreline footer. */
+    .section.contact {
+      padding-bottom: 48px;
     }
     .contact h2 {
       max-width: 1050px;
@@ -1045,7 +1049,7 @@
         // One long swell repeatedly gathers at the bottom, surges upward, then drains.
         const cycle = (seconds % 12) / 12;
         const surge = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
-        const advance = 0.78 - 0.27 * surge;
+        const advance = 0.66 - 0.24 * surge;
         const time = seconds * 0.72;
 
         for (let x = 0; x < cols; x++) {
